@@ -24,49 +24,22 @@ let modoAtual = 'home';
 window.filmesCache = {};
 
 function temChaveConfigurada() {
-    if (typeof obterApiKey === 'function') {
-        return Boolean(obterApiKey());
-    }
-    return typeof API_KEY === 'string' && API_KEY.trim().length > 0;
+    return true;
 }
 
-function exibirAvisoChaveApi(container) {
+function exibirErroCarregamento(container, mensagem = 'Não foi possível carregar os conteúdos no momento.') {
     const alvo = container || gridFilmes;
     alvo.style.display = 'block';
     alvo.className = '';
     alvo.innerHTML = `
         <div style="max-width: 520px; margin: 24px auto; padding: 20px; border-radius: 10px; background: rgba(255,255,255,0.05); text-align: center;">
-            <h3 style="margin-bottom: 10px;">Chave da API do TMDB necessária</h3>
-            <p style="font-size: 14px; color: #b5b5b5; margin-bottom: 14px;">
-                Cole sua chave do TMDB abaixo para salvar localmente neste navegador e carregar os conteúdos.
-            </p>
-            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-                <input id="input-chave-tmdb" type="password" placeholder="Cole sua TMDB API Key" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #555; min-width: 240px;">
-                <button id="btn-salvar-chave-tmdb" type="button" style="padding: 8px 14px; border-radius: 6px; cursor: pointer;">Salvar e carregar</button>
-            </div>
+            <p style="font-size: 14px; color: #b5b5b5;">${mensagem}</p>
         </div>
     `;
-
-    const btn = document.getElementById('btn-salvar-chave-tmdb');
-    const input = document.getElementById('input-chave-tmdb');
-    if (btn && input) {
-        btn.addEventListener('click', async () => {
-            if (typeof salvarApiKey === 'function') {
-                salvarApiKey(input.value);
-            }
-            await carregarGeneros();
-            await carregarHome();
-        });
-    }
 }
 
 // Função para preencher dinamicamente a caixa de géneros
 async function carregarGeneros() {
-    if (!temChaveConfigurada()) {
-        filtroGenero.innerHTML = '<option value="">Todos os Géneros</option>';
-        return;
-    }
-
     const tipo = tipoBusca.value;
     const generos = await buscarGeneros(tipo);
 
@@ -81,11 +54,6 @@ async function carregarGeneros() {
 ========================================================== */
 formBusca.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    if (!temChaveConfigurada()) {
-        exibirAvisoChaveApi(gridFilmes);
-        return;
-    }
 
     termoAtual = inputBusca.value.trim();
     generoAtual = filtroGenero.value;
@@ -115,21 +83,29 @@ formBusca.addEventListener('submit', async (e) => {
 
     let resultados = [];
 
-    // Lógica inteligente: Decide que rota da API usar
-    if (termoAtual) {
-        resultados = await buscarPorNome(termoAtual, tipo, paginaAtual);
-        // Se pesquisou por texto E escolheu género, filtramos no navegador
-        if (generoAtual) {
-            resultados = resultados.filter(f => f.genre_ids && f.genre_ids.includes(parseInt(generoAtual)));
+    try {
+        if (termoAtual) {
+            resultados = await buscarPorNome(termoAtual, tipo, paginaAtual);
+            if (generoAtual) {
+                const generoIdNum = Number(generoAtual);
+                resultados = resultados.filter(
+                    f => Array.isArray(f.genre_ids) && f.genre_ids.includes(generoIdNum)
+                );
+            }
+        } else {
+            resultados = await buscarPorGenero(generoAtual, tipo, paginaAtual);
         }
-    } else {
-        // Se só escolheu o género, usamos o "Discover" da API
-        resultados = await buscarPorGenero(generoAtual, tipo, paginaAtual);
+    } catch (erro) {
+        console.error('Erro ao realizar pesquisa:', erro);
+        exibirErroCarregamento(gridFilmes, 'Erro ao buscar títulos no momento. Tente novamente.');
+        return;
     }
 
     if (resultados && resultados.length > 0) {
         resultados.sort((a, b) => (b.popularity - a.popularity) || (b.vote_average - a.vote_average));
-        resultados.forEach(f => window.filmesCache[f.id] = f);
+        resultados.forEach(f => {
+            window.filmesCache[f.id] = f;
+        });
         renderizarGrid(resultados, false, tipo);
     } else {
         temMaisResultados = false;
@@ -141,7 +117,7 @@ formBusca.addEventListener('submit', async (e) => {
 3. SENSOR DE SCROLL INFINITO (COM SUPORTE A GÉNEROS)
 ========================================================== */
 window.addEventListener('scroll', () => {
-    if (modoAtual !== 'busca' || carregando || !temMaisResultados || !temChaveConfigurada()) return;
+    if (modoAtual !== 'busca' || carregando || !temMaisResultados) return;
 
     if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 150) {
         carregarMaisResultados();
@@ -160,13 +136,21 @@ async function carregarMaisResultados() {
 
     let novosResultados = [];
 
-    if (termoAtual) {
-        novosResultados = await buscarPorNome(termoAtual, tipo, paginaAtual);
-        if (generoAtual) {
-            novosResultados = novosResultados.filter(f => f.genre_ids && f.genre_ids.includes(parseInt(generoAtual)));
+    try {
+        if (termoAtual) {
+            novosResultados = await buscarPorNome(termoAtual, tipo, paginaAtual);
+            if (generoAtual) {
+                const generoIdNum = Number(generoAtual);
+                novosResultados = novosResultados.filter(
+                    f => Array.isArray(f.genre_ids) && f.genre_ids.includes(generoIdNum)
+                );
+            }
+        } else {
+            novosResultados = await buscarPorGenero(generoAtual, tipo, paginaAtual);
         }
-    } else {
-        novosResultados = await buscarPorGenero(generoAtual, tipo, paginaAtual);
+    } catch (erro) {
+        console.error('Erro ao carregar mais resultados:', erro);
+        novosResultados = [];
     }
 
     const indElement = document.getElementById('loading-infinito');
@@ -179,7 +163,9 @@ async function carregarMaisResultados() {
     }
 
     novosResultados.sort((a, b) => (b.popularity - a.popularity) || (b.vote_average - a.vote_average));
-    novosResultados.forEach(f => window.filmesCache[f.id] = f);
+    novosResultados.forEach(f => {
+        window.filmesCache[f.id] = f;
+    });
 
     renderizarGrid(novosResultados, true, tipo);
     carregando = false;
@@ -193,15 +179,9 @@ async function carregarHome() {
     tituloSecao.textContent = "Destaques do Momento";
     inputBusca.value = '';
 
-    if (!temChaveConfigurada()) {
-        exibirAvisoChaveApi(gridFilmes);
-        return;
-    }
-
     gridFilmes.style.display = 'block';
     gridFilmes.className = '';
 
-    // Injeção do novo HTML do carrossel (Wrapper + Botões)
     gridFilmes.innerHTML = `
         <div class="secao-carrossel">
             <h3>🎬 Filmes Populares</h3>
@@ -226,13 +206,16 @@ async function carregarHome() {
         buscarPopulares('tv')
     ]);
 
-    // Renderização de Filmes
     try {
         const containerFilmes = document.getElementById('carrossel-filmes');
         if (filmes && filmes.length > 0) {
-            filmes.forEach(f => window.filmesCache[f.id] = f);
+            filmes.forEach(f => {
+                window.filmesCache[f.id] = f;
+            });
             containerFilmes.innerHTML = '';
-            filmes.forEach(f => containerFilmes.innerHTML += criarCardHTML(f, 'movie'));
+            filmes.forEach(f => {
+                containerFilmes.innerHTML += criarCardHTML(f, 'movie');
+            });
             configurarBotoesCarrossel(containerFilmes);
         } else {
             containerFilmes.innerHTML = '<p style="padding:10px; color:#888;">Nenhum filme encontrado.</p>';
@@ -241,13 +224,16 @@ async function carregarHome() {
         console.error("Erro ao renderizar filmes:", erro);
     }
 
-    // Renderização de Séries
     try {
         const containerSeries = document.getElementById('carrossel-series');
         if (series && series.length > 0) {
-            series.forEach(s => window.filmesCache[s.id] = s);
+            series.forEach(s => {
+                window.filmesCache[s.id] = s;
+            });
             containerSeries.innerHTML = '';
-            series.forEach(s => containerSeries.innerHTML += criarCardHTML(s, 'tv'));
+            series.forEach(s => {
+                containerSeries.innerHTML += criarCardHTML(s, 'tv');
+            });
             configurarBotoesCarrossel(containerSeries);
         } else {
             containerSeries.innerHTML = '<p style="padding:10px; color:#888;">Nenhuma série encontrada.</p>';
@@ -358,12 +344,10 @@ window.abrirModal = async function(id, tipo) {
     const filmeBase = window.filmesCache[id] || {};
     let dados = null;
 
-    if (temChaveConfigurada()) {
-        try {
-            dados = await buscarDetalhes(id, tipo);
-        } catch (erro) {
-            console.warn("Falha ao obter dados detalhados da API.", erro);
-        }
+    try {
+        dados = await buscarDetalhes(id, tipo);
+    } catch (erro) {
+        console.warn("Falha ao obter dados detalhados da API.", erro);
     }
 
     const titulo = dados?.title || dados?.name || filmeBase.title || filmeBase.name || "Sem título";
@@ -508,7 +492,9 @@ function mostrarFavoritos() {
 
     if (typeof obterFavoritos === 'function') {
         const favoritos = obterFavoritos();
-        favoritos.forEach(f => window.filmesCache[f.id] = f);
+        favoritos.forEach(f => {
+            window.filmesCache[f.id] = f;
+        });
         renderizarGrid(favoritos, false);
     } else {
         gridFilmes.innerHTML = '<p style="padding:20px;">Sistema de favoritos temporariamente indisponível.</p>';
