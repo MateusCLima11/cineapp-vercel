@@ -1,5 +1,5 @@
 /* ==========================================================
-   1. RESET E VARIÁVEIS
+1. RESET E VARIÁVEIS
 ========================================================== */
 
 *,
@@ -31,14 +31,16 @@ html {
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     background: radial-gradient(circle at top, #202020 0%, #121212 40%, #0b0b0b 100%);
     color: var(--text);
     font-family: "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh;
 }
 
 /* ==========================================================
-   2. SCROLLBAR E SELEÇÃO
+2. SCROLLBAR E SELEÇÃO
 ========================================================== */
 
 ::-webkit-scrollbar { width: 10px; }
@@ -52,21 +54,25 @@ body {
 }
 
 /* ==========================================================
-   3. ESTRUTURA GLOBAL E HEADER
+3. ESTRUTURA GLOBAL E HEADER
 ========================================================== */
 
 .content-container {
     width: min(1300px, 92%);
-    margin: auto;
+    margin: 0 auto;
     padding: 35px 0;
+}
+
+main.content-container {
+    flex: 1;
 }
 
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 22px 40px;
-    background: rgba(0,0,0,.75);
+    padding: 20px 40px;
+    background: rgba(0,0,0,.78);
     backdrop-filter: blur(12px);
     position: sticky;
     top: 0;
@@ -80,6 +86,12 @@ header h1 {
     letter-spacing: 1px;
 }
 
+header nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 #titulo-secao {
     margin-bottom: 30px;
     font-size: 28px;
@@ -89,39 +101,69 @@ header h1 {
 }
 
 /* ==========================================================
-   4. FORMULÁRIO E BOTÕES GERAIS
+4. FORMULÁRIO, BOTÕES E FOCO ACESSÍVEL
 ========================================================== */
 
 button { font-family: inherit; }
 
+:is(.btn-nav, .search-form button, .card button, .close-modal, .tmdb-credits-text a):focus-visible {
+    outline: 2px solid var(--yellow);
+    outline-offset: 3px;
+}
+
 .btn-nav {
     background: transparent;
-    color: white;
+    color: var(--text);
     border: 1px solid #555;
     padding: 10px 18px;
     border-radius: 999px;
     cursor: pointer;
+    font-weight: 500;
     transition: var(--transition);
 }
 
 .btn-nav:hover {
+    background: rgba(229, 9, 20, 0.2);
+    border-color: var(--primary);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+.btn-nav.active,
+.btn-nav[aria-current="page"] {
     background: var(--primary);
     border-color: var(--primary);
-    transform: translateY(-2px);
+    color: var(--white);
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
 }
 
 .search-form {
     display: flex;
-    gap: 15px;
+    gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 35px;
+    padding: 14px;
+    background: rgba(27, 27, 27, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 18px;
 }
 
-.search-form input,
-.search-form select {
-    flex: 1;
-    min-width: 220px;
+.search-form input {
+    flex: 2 1 280px;
     padding: 14px 18px;
+    background: #222;
+    color: white;
+    border: 1px solid #444;
+    border-radius: var(--radius);
+    font-size: 15px;
+    transition: var(--transition);
+}
+
+.search-form select {
+    flex: 0 1 190px;
+    min-width: 165px;
+    padding: 14px 16px;
     background: #222;
     color: white;
     border: 1px solid #444;
@@ -155,13 +197,11 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================
-   5. LAYOUTS DE EXIBIÇÃO (GRID E CARROSSEL)
+5. LAYOUTS DE EXIBIÇÃO (GRID E CARROSSEL)
 ========================================================== */
 
-/* Layout Grid Vertical */
 .movie-grid {
     display: grid;
-    /* Trocamos auto-fit por auto-fill para impedir o card de esticar */
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 28px;
 }
@@ -182,7 +222,6 @@ button { font-family: inherit; }
     border-left: 4px solid var(--primary-hover);
 }
 
-/* Container extra para segurar os botões lateralmente */
 .carrossel-wrapper {
     position: relative;
     display: flex;
@@ -193,19 +232,16 @@ button { font-family: inherit; }
     display: flex;
     overflow-x: auto;
     gap: 20px;
-    padding: 15px 5px 30px 5px; /* Padding ajustado para a sombra respirar */
+    padding: 15px 5px 30px 5px;
     scroll-behavior: smooth;
-    
-    /* Esconder Scrollbar nativa cross-browser */
-    -ms-overflow-style: none;  /* IE e Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
 .carrossel::-webkit-scrollbar {
-    display: none; /* Chrome, Safari e Opera */
+    display: none;
 }
 
-/* Componente Card Base (Tamanho maior e confortável) */
 .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -214,24 +250,20 @@ button { font-family: inherit; }
     display: flex;
     flex-direction: column;
     cursor: pointer;
-    
-    /* Curva de transição mais suave e orgânica */
-    transition: transform 0.4s cubic-bezier(.22,.61,.36,1), 
-                box-shadow 0.4s cubic-bezier(.22,.61,.36,1), 
+    transition: transform 0.4s cubic-bezier(.22,.61,.36,1),
+                box-shadow 0.4s cubic-bezier(.22,.61,.36,1),
                 border-color 0.4s cubic-bezier(.22,.61,.36,1);
 }
 
-/* Tamanho fixo e inteligente dentro do carrossel */
 .carrossel .card {
     flex: 0 0 clamp(240px, 25vw, 270px);
     margin-bottom: 0;
 }
 
-/* Hover aprimorado (Elevação + Sombras em múltiplas camadas) */
 .card:hover {
     transform: translateY(-8px) scale(1.03);
     border-color: var(--primary);
-    box-shadow: 0 14px 28px rgba(0,0,0,0.55), 
+    box-shadow: 0 14px 28px rgba(0,0,0,0.55),
                 0 10px 10px rgba(0,0,0,0.22);
     z-index: 2;
 }
@@ -262,11 +294,11 @@ button { font-family: inherit; }
 .card h3::before {
     content: '';
     position: absolute;
-    bottom: calc(100% - 9px);
+    bottom: calc(100% - 10px);
     left: 0;
     width: 100%;
-    height: 60px;
-    background: linear-gradient(to top, var(--card) 0%, transparent 100%);
+    height: 92px;
+    background: linear-gradient(to top, var(--card) 0%, rgba(32, 32, 32, 0.72) 45%, transparent 100%);
     pointer-events: none;
     z-index: 1;
 }
@@ -303,11 +335,11 @@ button { font-family: inherit; }
     position: absolute;
     z-index: 10;
     top: 50%;
-    transform: translateY(-60%); /* Um pouco acima do centro por causa das sombras */
+    transform: translateY(-60%);
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(18, 18, 18, 0.8);
+    background: rgba(18, 18, 18, 0.82);
     color: var(--white);
     border: 1px solid rgba(255, 255, 255, 0.15);
     cursor: pointer;
@@ -317,13 +349,10 @@ button { font-family: inherit; }
     font-size: 20px;
     backdrop-filter: blur(8px);
     transition: all 0.3s cubic-bezier(.22,.61,.36,1);
-    
-    /* Ficam invisíveis até o usuário passar o mouse no carrossel */
     opacity: 0;
     pointer-events: none;
 }
 
-/* Mostra os botões ao passar o mouse, a menos que estejam na classe 'hidden' */
 .carrossel-wrapper:hover .btn-carrossel:not(.hidden) {
     opacity: 1;
     pointer-events: all;
@@ -331,11 +360,10 @@ button { font-family: inherit; }
 
 .btn-carrossel:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--yellow);
     outline-offset: 2px;
 }
 
-/* Posição exata */
 .btn-prev { left: -20px; }
 .btn-next { right: -20px; }
 
@@ -346,14 +374,12 @@ button { font-family: inherit; }
     box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
 }
 
-/* Classe dinâmica gerenciada pelo JS para esconder os botões nos limites */
 .btn-carrossel.hidden {
     opacity: 0 !important;
     pointer-events: none !important;
     transform: translateY(-60%) scale(0.8);
 }
 
-/* Aviso Infinite Scroll */
 #loading-infinito {
     text-align: center;
     grid-column: 1 / -1;
@@ -363,18 +389,18 @@ button { font-family: inherit; }
     font-style: italic;
 }
 
-/* Adaptação Responsiva da Secção Atual */
 @media (max-width: 768px) {
     .carrossel .card {
-        flex: 0 0 clamp(160px, 45vw, 220px); /* Ajuste seguro para celular/tablet */
+        flex: 0 0 clamp(160px, 45vw, 220px);
     }
     .btn-carrossel {
-        display: none; /* No mobile, o touch / arrastar é muito mais nativo e fluído */
+        opacity: 0;
+        pointer-events: none;
     }
 }
 
 /* ==========================================================
-   6. MODAL
+6. MODAL
 ========================================================== */
 
 .modal {
@@ -415,21 +441,29 @@ button { font-family: inherit; }
 
 .close-modal {
     position: absolute;
-    top: 20px;
-    right: 25px;
-    color: #888;
-    font-size: 34px;
+    top: 18px;
+    right: 22px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #999;
+    font-size: 30px;
     cursor: pointer;
     transition: var(--transition);
-    z-index: 110;
+    z-index: 10;
     line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     user-select: none;
     -webkit-user-select: none;
-    outline: none;
 }
 
 .close-modal:hover {
     color: var(--primary);
+    background: rgba(255, 255, 255, 0.06);
     transform: rotate(90deg);
 }
 
@@ -522,7 +556,6 @@ button { font-family: inherit; }
     padding-left: 10px;
 }
 
-/* Info Interna Modal (Streaming, Elenco, Trailer, Recomendações) */
 .streaming-container {
     display: flex;
     gap: 10px;
@@ -530,7 +563,7 @@ button { font-family: inherit; }
 }
 
 .streaming-provider {
-    display: block; /* Garante que o link respeita a largura e altura */
+    display: block;
     width: 45px;
     height: 45px;
     border-radius: 10px;
@@ -540,7 +573,6 @@ button { font-family: inherit; }
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Efeito ao passar o mouse no ícone da plataforma */
 .streaming-provider:hover {
     transform: scale(1.1) translateY(-2px);
     box-shadow: 0 8px 15px rgba(229, 9, 20, 0.4);
@@ -563,8 +595,15 @@ button { font-family: inherit; }
 .cast-card {
     text-align: center;
     background: #222;
+    border: 1px solid transparent;
     padding: 8px;
     border-radius: 10px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.cast-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.16);
 }
 
 .cast-card img {
@@ -620,15 +659,24 @@ button { font-family: inherit; }
 
 .rec-card {
     background: #222;
+    border: 1px solid transparent;
     border-radius: 10px;
     overflow: hidden;
     text-align: center;
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.rec-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
 }
 
 .rec-card img {
     width: 100%;
     height: 160px;
     object-fit: cover;
+    display: block;
 }
 
 .rec-card p {
@@ -644,26 +692,22 @@ button { font-family: inherit; }
    EFEITOS E ANIMAÇÕES DOS FAVORITOS
 ========================================================== */
 
-/* 1. Animação de "Pop" suave */
 @keyframes popFavorito {
     0% { transform: scale(1); }
     40% { transform: scale(1.15) translateY(-2px); box-shadow: 0 0 20px var(--yellow); }
     100% { transform: scale(1); box-shadow: none; }
 }
 
-/* 2. Classe que o JS vai acionar ao clicar */
 .animar-favorito {
     animation: popFavorito 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* 3. Visual discreto para quando o filme JÁ ESTÁ nos favoritos */
 .card button.btn-remover {
-    background: rgba(255, 255, 255, 0.08); /* Fundo quase transparente */
+    background: rgba(255, 255, 255, 0.08);
     color: var(--white);
     border: 1px solid #555;
 }
 
-/* 4. Hover vermelho dando a sensação exata de "Deletar/Remover" */
 .card button.btn-remover:hover {
     background: var(--primary);
     border-color: var(--primary);
@@ -671,18 +715,90 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================
-   7. RESPONSIVIDADE (SEMPRE NO FIM)
+   RODAPÉ E CRÉDITOS TMDB
+========================================================== */
+
+.site-footer {
+    margin-top: 60px;
+    width: 100%;
+    background: rgba(15, 15, 15, 0.92);
+    border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+    width: min(1300px, 92%);
+    margin: 0 auto;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.tmdb-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tmdb-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #0d253f;
+    background: linear-gradient(90deg, #90cea1 0%, #01b4e4 100%);
+    user-select: none;
+}
+
+.tmdb-credits-text {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+.tmdb-credits-text a {
+    color: var(--white);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: var(--transition);
+}
+
+.tmdb-credits-text a:hover {
+    color: var(--yellow);
+}
+
+.tmdb-credits-sub {
+    font-size: 12.5px;
+    color: #8f8f8f;
+}
+
+/* ==========================================================
+7. RESPONSIVIDADE (SEMPRE NO FIM)
 ========================================================== */
 
 @media (max-width: 768px) {
     header {
         flex-direction: column;
-        gap: 15px;
+        gap: 14px;
         text-align: center;
-        padding: 20px;
+        padding: 16px 20px;
     }
     .search-form {
         flex-direction: column;
+        padding: 12px;
+    }
+    .search-form input,
+    .search-form select,
+    .search-form button {
+        flex: 1 1 auto;
+        width: 100%;
     }
     .card img {
         height: 280px;
@@ -707,5 +823,11 @@ button { font-family: inherit; }
     }
     .recs-container {
         grid-template-columns: repeat(2, 1fr);
+    }
+    .footer-inner {
+        padding: 24px 0;
+    }
+    .tmdb-credits-text {
+        font-size: 13px;
     }
 }

@@ -10,21 +10,21 @@
 
     <header>
         <h1>🎬 CineApp</h1>
-        <div>
-            <button id="nav-home" class="btn-nav">Início</button>
+        <nav aria-label="Navegação principal">
+            <button id="nav-home" class="btn-nav active" aria-current="page">Início</button>
             <button id="nav-favoritos" class="btn-nav">⭐ Favoritos</button>
-        </div>
+        </nav>
     </header>
 
     <main class="content-container">
         <form id="form-busca" class="search-form">
             <input type="text" id="input-busca" placeholder="Pesquisar filmes ou séries..." autocomplete="off">
-            <select id="tipo-busca">
+            <select id="tipo-busca" aria-label="Tipo de mídia">
                 <option value="movie">Filmes</option>
                 <option value="tv">Séries</option>
             </select>
-            <select id="filtro-genero">
-                <option value="">Todos os Géneros</option>
+            <select id="filtro-genero" aria-label="Filtrar por gênero">
+                <option value="">Todos os Gêneros</option>
             </select>
             <button type="submit">Pesquisar</button>
         </form>
@@ -34,9 +34,27 @@
         <div id="grid-filmes" class="movie-grid"></div>
     </main>
 
-    <div id="modal-detalhes" class="modal">
+    <footer class="site-footer" aria-label="Créditos da API">
+        <div class="content-container footer-inner">
+            <div class="tmdb-badge-row">
+                <span class="tmdb-badge">TMDB</span>
+                <p class="tmdb-credits-text">
+                    Este produto utiliza a API do
+                    <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+                        TMDB (The Movie Database)
+                    </a>,
+                    mas não é endossado nem certificado pelo TMDB.
+                </p>
+            </div>
+            <p class="tmdb-credits-sub">
+                Dados, sinopses, avaliações e imagens fornecidos pelo TMDB.
+            </p>
+        </div>
+    </footer>
+
+    <div id="modal-detalhes" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="modal-content">
-            <span id="fechar-modal" class="close-modal">&times;</span>
+            <button type="button" id="fechar-modal" class="close-modal" aria-label="Fechar modal">&times;</button>
             <div id="modal-corpo"></div>
         </div>
     </div>

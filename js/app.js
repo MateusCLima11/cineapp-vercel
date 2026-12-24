@@ -27,6 +27,17 @@ function temChaveConfigurada() {
     return true;
 }
 
+function atualizarEstadoNavegacao(ativo) {
+    const isHome = ativo === 'home';
+    const isFavoritos = ativo === 'favoritos';
+
+    btnHome.classList.toggle('active', isHome);
+    btnHome.setAttribute('aria-current', isHome ? 'page' : 'false');
+
+    btnFavoritos.classList.toggle('active', isFavoritos);
+    btnFavoritos.setAttribute('aria-current', isFavoritos ? 'page' : 'false');
+}
+
 function exibirErroCarregamento(container, mensagem = 'Não foi possível carregar os conteúdos no momento.') {
     const alvo = container || gridFilmes;
     alvo.style.display = 'block';
@@ -38,19 +49,19 @@ function exibirErroCarregamento(container, mensagem = 'Não foi possível carreg
     `;
 }
 
-// Função para preencher dinamicamente a caixa de géneros
+// Função para preencher dinamicamente a caixa de gêneros
 async function carregarGeneros() {
     const tipo = tipoBusca.value;
     const generos = await buscarGeneros(tipo);
 
-    filtroGenero.innerHTML = '<option value="">Todos os Géneros</option>';
+    filtroGenero.innerHTML = '<option value="">Todos os gêneros</option>';
     generos.forEach(g => {
         filtroGenero.innerHTML += `<option value="${g.id}">${g.name}</option>`;
     });
 }
 
 /* ==========================================================
-2. SISTEMA DE PESQUISA (COM SUPORTE A GÉNEROS)
+2. SISTEMA DE PESQUISA (COM SUPORTE A GÊNEROS)
 ========================================================== */
 formBusca.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -58,18 +69,17 @@ formBusca.addEventListener('submit', async (e) => {
     termoAtual = inputBusca.value.trim();
     generoAtual = filtroGenero.value;
 
-    // Se não digitou nada e não escolheu género, volta para a Home
     if (!termoAtual && !generoAtual) {
         carregarHome();
         return;
     }
 
     modoAtual = 'busca';
+    atualizarEstadoNavegacao('busca');
     paginaAtual = 1;
     temMaisResultados = true;
     const tipo = tipoBusca.value;
 
-    // Atualiza o Título conforme o tipo de pesquisa
     if (termoAtual) {
         tituloSecao.textContent = `Resultados para: "${termoAtual}"`;
     } else {
@@ -114,7 +124,7 @@ formBusca.addEventListener('submit', async (e) => {
 });
 
 /* ==========================================================
-3. SENSOR DE SCROLL INFINITO (COM SUPORTE A GÉNEROS)
+3. SENSOR DE SCROLL INFINITO (COM SUPORTE A GÊNEROS)
 ========================================================== */
 window.addEventListener('scroll', () => {
     if (modoAtual !== 'busca' || carregando || !temMaisResultados) return;
@@ -176,6 +186,7 @@ async function carregarMaisResultados() {
 ========================================================== */
 async function carregarHome() {
     modoAtual = 'home';
+    atualizarEstadoNavegacao('home');
     tituloSecao.textContent = "Destaques do Momento";
     inputBusca.value = '';
 
@@ -329,7 +340,7 @@ function renderizarGrid(filmes, append = false, tipoPadrao = 'movie') {
     }
 
     filmes.forEach(filme => {
-        const tipoDinamico = filme.title ? 'movie' : 'tv';
+        const tipoDinamico = filme.title ? 'movie' : (filme.name ? 'tv' : tipoPadrao);
         gridFilmes.innerHTML += criarCardHTML(filme, tipoDinamico);
     });
 }
@@ -340,6 +351,7 @@ function renderizarGrid(filmes, append = false, tipoPadrao = 'movie') {
 window.abrirModal = async function(id, tipo) {
     modalCorpo.innerHTML = '<p style="text-align:center; padding:50px; color:#b5b5b5;">Carregando dados...</p>';
     modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
 
     const filmeBase = window.filmesCache[id] || {};
     let dados = null;
@@ -417,9 +429,11 @@ window.abrirModal = async function(id, tipo) {
     if (recomendados.length > 0) {
         htmlRecs += '<h3 class="modal-section-title">Títulos Semelhantes</h3><div class="recs-container">';
         recomendados.forEach(rec => {
+            window.filmesCache[rec.id] = rec;
             const capaRec = rec.poster_path ? `https://image.tmdb.org/t/p/w342${rec.poster_path}` : 'https://via.placeholder.com/342x513?text=Sem+Capa';
             const tituloRec = rec.title || rec.name;
-            htmlRecs += `<div class="rec-card"><img src="${capaRec}" alt="${tituloRec}"><p title="${tituloRec}">${tituloRec}</p></div>`;
+            const tipoRec = rec.media_type || (rec.title ? 'movie' : 'tv') || tipo;
+            htmlRecs += `<div class="rec-card" onclick="window.abrirModal('${rec.id}', '${tipoRec}')"><img src="${capaRec}" alt="${tituloRec}"><p title="${tituloRec}">${tituloRec}</p></div>`;
         });
         htmlRecs += '</div>';
     }
@@ -453,6 +467,7 @@ function fecharModal() {
     const iframe = modalCorpo.querySelector('iframe');
     if (iframe) iframe.src = '';
     modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
 }
 btnFecharModal.addEventListener('click', fecharModal);
 window.addEventListener('click', (e) => { if (e.target === modal) fecharModal(); });
@@ -486,6 +501,7 @@ window.lidarComFavoritoNoId = function(id, tipo, botao) {
 
 function mostrarFavoritos() {
     modoAtual = 'favoritos';
+    atualizarEstadoNavegacao('favoritos');
     tituloSecao.textContent = "Meus Favoritos";
     gridFilmes.style.display = 'grid';
     gridFilmes.className = 'movie-grid';
@@ -505,6 +521,7 @@ function mostrarFavoritos() {
 8. EVENTOS INICIAIS
 ========================================================== */
 window.addEventListener('DOMContentLoaded', () => {
+    atualizarEstadoNavegacao('home');
     carregarGeneros();
     carregarHome();
 });
