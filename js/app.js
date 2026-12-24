@@ -471,6 +471,11 @@ function fecharModal() {
 }
 btnFecharModal.addEventListener('click', fecharModal);
 window.addEventListener('click', (e) => { if (e.target === modal) fecharModal(); });
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('show')) {
+        fecharModal();
+    }
+});
 
 /* ==========================================================
 7. GESTÃO DE FAVORITOS (MELHORADA COM UPDATE EM TEMPO REAL)
@@ -533,14 +538,16 @@ btnHome.addEventListener('click', () => {
 btnFavoritos.addEventListener('click', mostrarFavoritos);
 
 tipoBusca.addEventListener('change', () => {
+    filtroGenero.value = '';
+    generoAtual = '';
     carregarGeneros();
-    if (inputBusca.value === '' && filtroGenero.value === '' && modoAtual !== 'favoritos') {
+    if (inputBusca.value.trim() === '' && modoAtual !== 'favoritos') {
         carregarHome();
     }
 });
 
 filtroGenero.addEventListener('change', () => {
-    if (inputBusca.value === '') {
+    if (inputBusca.value.trim() === '') {
         formBusca.dispatchEvent(new Event('submit'));
     }
 });
